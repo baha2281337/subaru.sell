@@ -44,3 +44,32 @@ export const trimsByModel: Record<string, CarTrim[]> = {
     { name: 'Touring XT', price: 40110, features: ['Турбомотор 2.4 л и кожа Nappa', 'Вентиляция передних сидений и передняя камера обзора'], colors: ['Cosmic Blue Pearl', 'Crimson Red Pearl', 'Crystal Black Silica', 'Crystal White Pearl', 'Ice Silver Metallic', 'Magnetite Gray Metallic'] },
   ],
 }
+
+// Subaru's official compare pages expose a dedicated Scene7 vehicle render for each trim.
+const scene7TrimImage = (vehicleCode: string) => `https://s7d1.scene7.com/is/image/scomv2/${vehicleCode}_default_pass_scaled?$900wa$`
+const officialTrimImages: Record<string, Record<string, string>> = {
+  forester: {
+    Base: 'VFB', Premium: 'VFD', 'Premium Hybrid': 'VFE', 'Sport Hybrid': 'VFG',
+    Wilderness: 'VFH', 'Wilderness Hybrid': 'VFI', Limited: 'VFJ', 'Limited Hybrid': 'VFK', 'Touring Hybrid': 'VFM',
+  },
+  outback: {
+    Base: 'VDB', Premium: 'VDD', Limited: 'VDF', Touring: 'VDG', Wilderness: 'VDI',
+    'Limited XT': 'VDJ', 'Touring XT': 'VDL',
+  },
+  crosstrek: {
+    Base: 'VRA', Premium: 'VRB', 'Sport Hybrid': 'VRE', Limited: 'VRF', 'Limited Hybrid': 'VRH', Wilderness: 'VRI',
+  },
+  wrx: { Base: 'TUA', Premium: 'TUC', Limited: 'TUE', GT: 'TUG', tS: 'TUH' },
+  legacy: {
+    Limited: 'https://s7d1.scene7.com/is/image/scomv2/MY25_LEG_gallery_ext_02?$1300w$',
+    Sport: 'https://s7d1.scene7.com/is/image/scomv2/MY25_LEG_gallery_ext_06?$1300w$',
+    'Touring XT': 'https://s7d1.scene7.com/is/image/scomv2/MY25_LEG_gallery_ext_01?$1300w$',
+  },
+}
+
+for (const [modelSlug, trims] of Object.entries(trimsByModel)) {
+  for (const trim of trims) {
+    const image = officialTrimImages[modelSlug]?.[trim.name]
+    if (image) trim.image = image.startsWith('https://') ? image : scene7TrimImage(image)
+  }
+}

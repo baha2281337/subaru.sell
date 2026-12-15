@@ -45,11 +45,11 @@ export function ModelDetailPage() {
         <div className="container">
           <div className="trims-heading"><div><span className="eyebrow"><i />Версии и оснащение</span><h2>Выберите <span>комплектацию</span></h2></div><p>Нажмите «Описание», чтобы посмотреть ключевые отличия и цвета кузова.</p></div>
           <div className="trim-grid">
-            {trims.map((trim, index) => {
+            {trims.map((trim) => {
               const expanded = expandedTrim === trim.name
               const colors = trim.colors ?? model.colors
               return <article className={`trim-card${expanded ? ' is-expanded' : ''}`} key={trim.name}>
-                <div className="trim-photo"><img src={model.gallery[index % model.gallery.length]} alt={`Subaru ${model.name}`} loading="lazy" /><span>{model.year} · {model.name}</span></div>
+                <div className="trim-photo"><img src={trim.image ?? model.image} alt={`${model.year} Subaru ${model.name} ${trim.name}`} loading="lazy" /><span>{model.year} · {model.name} · {trim.name}</span></div>
                 <div className="trim-card-top"><span>{model.year} Subaru {model.name}</span><span className="trim-year">{model.year}</span></div>
                 <h3>{trim.name}</h3>
                 <div className="trim-price">{usd.format(trim.price)}<small> MSRP, США</small></div>

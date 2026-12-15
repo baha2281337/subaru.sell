@@ -19,4 +19,5 @@ export type CarTrim = {
   price: number
   features: string[]
   colors?: string[]
+  image?: string
 }
