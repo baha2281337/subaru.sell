@@ -1,9 +1,10 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Compass, FileCheck2, Headphones, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ContactSection } from '../components/ContactSection'
+import { useCatalog } from '../context/CatalogContext'
 import { ModelCard } from '../components/ModelCard'
 import { SectionHeading } from '../components/SectionHeading'
-import { carModels, heroImage } from '../data/models'
+import { heroImage } from '../data/models'
 
 const benefits = [
   { icon: Compass, title: 'Подбор автомобиля', text: 'Учитываем ваши задачи, стиль жизни и бюджет — без лишних вариантов.' },
@@ -13,6 +14,7 @@ const benefits = [
 ]
 
 export function HomePage() {
+  const { models, loading, error } = useCatalog()
   return (
     <>
       <section className="hero" id="top" style={{ backgroundImage: `url(${heroImage})` }}>
@@ -30,7 +32,7 @@ export function HomePage() {
       <section className="models-section section-pad" id="models">
         <div className="container">
           <SectionHeading eyebrow="Модельный ряд" title="Выберите свой характер" detail="Пять моделей Subaru — и у каждой свой путь." />
-          <div className="models-grid">{carModels.map((model, index) => <ModelCard key={model.name} model={model} index={index} />)}</div>
+          {error ? <p className="catalog-loading" role="status">Не удалось загрузить модели. Проверьте, что backend запущен.</p> : loading ? <p className="catalog-loading" role="status">Загружаем модели Subaru…</p> : <div className="models-grid">{models.map((model, index) => <ModelCard key={model.name} model={model} index={index} />)}</div>}
           <Link className="text-link" to="/catalog">Весь каталог <ArrowUpRight size={17} /></Link>
         </div>
       </section>

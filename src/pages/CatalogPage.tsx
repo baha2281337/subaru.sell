@@ -2,24 +2,25 @@ import { ArrowLeft, ArrowUpRight, RotateCcw, Search, SlidersHorizontal } from 'l
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ModelCard'
-import { carModels } from '../data/models'
+import { useCatalog } from '../context/CatalogContext'
 
 export function CatalogPage() {
+  const { models, loading, error, reload } = useCatalog()
   const [query, setQuery] = useState('')
   const [year, setYear] = useState('all')
   const [maxPrice, setMaxPrice] = useState(50000)
   const [sort, setSort] = useState<'recommended' | 'asc' | 'desc'>('recommended')
-  const years = [...new Set(carModels.map((model) => model.year))].sort((a, b) => b - a)
+  const years = [...new Set(models.map((model) => model.year))].sort((a, b) => b - a)
   const visibleModels = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('ru')
-    const filtered = carModels.filter((model) => {
+    const filtered = models.filter((model) => {
       const matchesQuery = !normalizedQuery || `${model.name} ${model.type} ${model.tag ?? ''}`.toLocaleLowerCase('ru').includes(normalizedQuery)
       return matchesQuery && (year === 'all' || model.year === Number(year)) && model.priceFrom <= maxPrice
     })
     if (sort === 'asc') return filtered.sort((a, b) => a.priceFrom - b.priceFrom)
     if (sort === 'desc') return filtered.sort((a, b) => b.priceFrom - a.priceFrom)
     return filtered
-  }, [maxPrice, query, sort, year])
+  }, [maxPrice, models, query, sort, year])
   const hasFilters = query.length > 0 || year !== 'all' || maxPrice < 50000 || sort !== 'recommended'
   const resetFilters = () => { setQuery(''); setYear('all'); setMaxPrice(50000); setSort('recommended') }
 
@@ -29,6 +30,7 @@ export function CatalogPage() {
         <Link className="back-link" to="/"><ArrowLeft size={15} /> На главную</Link>
         <span className="eyebrow"><i />Модельный ряд SUBARU KG</span>
         <div className="catalog-title-row"><h1>Каталог <span>Subaru</span></h1><p>Найдите автомобиль для города, гор и всего, что между ними.</p></div>
+        {error ? <div className="api-message" role="alert"><p>{error} Проверьте, что backend запущен.</p><button type="button" onClick={reload}>Попробовать снова</button></div> : <>
         <div className="catalog-controls" aria-label="Фильтры каталога">
           <label className="catalog-search"><Search size={18} aria-hidden="true" /><span className="sr-only">Поиск модели</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Модель или тип автомобиля" /></label>
           <div className="catalog-filter-row">
@@ -38,7 +40,8 @@ export function CatalogPage() {
           </div>
         </div>
         <div className="catalog-results"><span><SlidersHorizontal size={15} /> Найдено моделей: <strong>{visibleModels.length}</strong></span>{hasFilters && <button type="button" onClick={resetFilters}><RotateCcw size={14} /> Сбросить</button>}</div>
-        {visibleModels.length ? <div className="models-grid">{visibleModels.map((model, index) => <ModelCard key={model.name} model={model} index={index} />)}</div> : <div className="catalog-empty"><strong>По этим условиям моделей не нашлось</strong><p>Попробуйте изменить фильтры или сбросить их.</p><button type="button" onClick={resetFilters}>Сбросить фильтры</button></div>}
+        {loading ? <p className="catalog-loading" role="status">Загружаем модели Subaru…</p> : visibleModels.length ? <div className="models-grid">{visibleModels.map((model, index) => <ModelCard key={model.name} model={model} index={index} />)}</div> : <div className="catalog-empty"><strong>По этим условиям моделей не нашлось</strong><p>Попробуйте изменить фильтры или сбросить их.</p><button type="button" onClick={resetFilters}>Сбросить фильтры</button></div>}
+        </>}
         <div className="catalog-note"><span>Не знаете, с чего начать?</span><Link to="/#contacts">Поможем выбрать <ArrowUpRight size={16} /></Link></div>
       </div>
     </section>

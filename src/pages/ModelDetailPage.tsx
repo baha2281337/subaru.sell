@@ -1,17 +1,19 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ChevronDown, ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import { carModels } from '../data/models'
-import { trimsByModel } from '../data/trims'
+import { useCatalog } from '../context/CatalogContext'
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 
 export function ModelDetailPage() {
   const { slug } = useParams()
-  const model = carModels.find((item) => item.slug === slug)
-  const trims = slug ? trimsByModel[slug] : undefined
+  const { models, loading, error, reload } = useCatalog()
+  const model = models.find((item) => item.slug === slug)
+  const trims = model?.trims
   const [expandedTrim, setExpandedTrim] = useState<string | null>(null)
 
+  if (loading) return <section className="catalog-page section-pad"><div className="container"><p role="status">Загружаем данные модели…</p></div></section>
+  if (error) return <section className="catalog-page section-pad"><div className="container api-message" role="alert"><p>{error} Проверьте, что backend запущен.</p><button type="button" onClick={reload}>Попробовать снова</button></div></section>
   if (!model || !trims) return <section className="catalog-page section-pad"><div className="container"><h1>Модель не найдена</h1><Link to="/catalog">Вернуться в каталог</Link></div></section>
 
   return (
