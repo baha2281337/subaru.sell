@@ -43,10 +43,14 @@ database.exec(`
 `)
 
 const insertModel = database.prepare(`
-  INSERT OR IGNORE INTO models (slug, data_json, updated_at)
+  INSERT INTO models (slug, data_json, updated_at)
   VALUES (?, ?, ?)
+  ON CONFLICT(slug) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at
 `)
-const insertTrim = database.prepare('INSERT OR IGNORE INTO trims (model_slug, position, data_json) VALUES (?, ?, ?)')
+const insertTrim = database.prepare(`
+  INSERT INTO trims (model_slug, position, data_json) VALUES (?, ?, ?)
+  ON CONFLICT(model_slug, position) DO UPDATE SET data_json = excluded.data_json
+`)
 
 function seedCatalog() {
   database.exec('BEGIN IMMEDIATE')
