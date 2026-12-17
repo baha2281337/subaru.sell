@@ -1293,3 +1293,80 @@ to {
   .detail-contact { gap:15px; align-items:flex-start; font-size:11px }
   .detail-contact a { text-align:right }
 }
+
+.admin-page { min-height:100vh; background:#111315; color:#f4f3f0; font-family:'DM Sans',sans-serif }
+.admin-shell { width:min(1040px,calc(100% - 48px)); margin:0 auto; padding:30px 0 22px }
+.admin-login-page { display:grid; place-items:center; padding:24px }
+.admin-login-card { width:min(420px,100%); padding:38px; background:#1a1c1e; border:1px solid #333638; box-shadow:0 26px 80px rgba(0,0,0,.3) }
+.admin-brand { display:inline-flex; align-items:center; gap:5px; color:#fff; font:700 16px var(--heading); letter-spacing:1.6px }
+.admin-brand span { color:var(--red) }
+.admin-login-icon { width:46px; height:46px; margin-top:34px; display:grid; place-items:center; background:rgba(180,45,51,.14); color:#e75b61 }
+.admin-eyebrow { display:flex; align-items:center; gap:7px; color:#e4686d; font-size:10px; letter-spacing:1.3px; text-transform:uppercase }
+.admin-login-card .admin-eyebrow { margin-top:23px }
+.admin-login-card h1 { margin:10px 0 8px; font:600 29px/1.15 var(--heading); letter-spacing:-.7px }
+.admin-login-copy { margin:0; color:#999d9e; font-size:12px }
+.admin-login-form { display:grid; gap:17px; margin-top:27px }
+.admin-login-form label { display:grid; gap:8px; color:#bfc1c1; font-size:11px }
+.admin-login-form input { width:100%; height:45px; padding:0 12px; border:1px solid #414446; outline:none; background:#121415; color:#f4f3f0; font:400 13px 'DM Sans',sans-serif }
+.admin-login-form input:focus { border-color:#b43136 }
+.admin-primary-button { min-height:45px; margin-top:2px; border:0; background:#b43136; color:#fff; font:600 12px 'DM Sans',sans-serif; cursor:pointer; transition:background .2s }
+.admin-primary-button:hover:not(:disabled) { background:#ca3d43 }
+.admin-primary-button:disabled,.admin-quiet-button:disabled { opacity:.55; cursor:wait }
+.admin-error { margin:0; color:#ff989c; font-size:11px; line-height:1.55 }
+.admin-back-link { display:block; margin-top:23px; color:#aeb0b0; font-size:11px; text-align:center }
+.admin-back-link:hover { color:#fff }
+.admin-header { min-height:43px; display:flex; justify-content:space-between; align-items:center; gap:20px; padding-bottom:25px; border-bottom:1px solid #303335 }
+.admin-header-actions { display:flex; align-items:center; gap:9px }
+.admin-quiet-button { min-height:36px; padding:0 11px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid #3c3f41; background:transparent; color:#d0d1d0; font:500 10px 'DM Sans',sans-serif; cursor:pointer }
+.admin-quiet-button:hover:not(:disabled) { border-color:#777; color:#fff }
+.admin-spinning { animation:admin-spin .8s linear infinite }
+@keyframes admin-spin { to { transform:rotate(360deg) } }
+.admin-heading { display:flex; align-items:end; justify-content:space-between; gap:22px; padding:45px 0 28px }
+.admin-heading .admin-eyebrow { margin-bottom:12px }
+.admin-heading h1 { margin:0; font:600 clamp(31px,5vw,45px)/1.05 var(--heading); letter-spacing:-1.8px }
+.admin-heading p { margin:10px 0 0; color:#9a9d9e; font-size:12px }
+.admin-count { min-width:91px; height:76px; padding:10px 15px; display:flex; flex-direction:column; justify-content:center; border:1px solid #383b3d; background:#191b1d }
+.admin-count strong { font:600 27px/1 var(--heading) }
+.admin-count span { margin-top:7px; color:#999d9e; font-size:10px }
+.admin-banner { margin-bottom:18px; padding:12px 14px; border:1px solid #65383a; background:#281b1c }
+.admin-lead-list { display:grid; gap:10px }
+.admin-lead-card { padding:19px 20px; border:1px solid #343739; background:#191b1d; transition:border-color .2s }
+.admin-lead-card:hover { border-color:#55595b }
+.admin-lead-main { display:flex; align-items:center; justify-content:space-between; gap:18px }
+.admin-lead-title { min-width:0; display:flex; align-items:center; gap:10px }
+.admin-lead-title h2 { margin:0; overflow:hidden; color:#f4f3f0; font:600 17px var(--heading); text-overflow:ellipsis; white-space:nowrap }
+.admin-lead-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#d63f45 }
+.admin-new-badge { padding:4px 7px; background:rgba(190,52,58,.15); color:#ed777b; font-size:9px }
+.admin-phone { display:inline-flex; align-items:center; gap:8px; color:#f1eeee; font-size:13px; white-space:nowrap }
+.admin-phone svg { color:#da555b }
+.admin-lead-meta { display:flex; flex-wrap:wrap; gap:10px 22px; margin:13px 0 0 17px; color:#a5a8a8; font-size:10px }
+.admin-lead-meta span { display:inline-flex; align-items:center; gap:6px }
+.admin-lead-meta svg { color:#85898a }
+.admin-lead-message { display:flex; align-items:flex-start; gap:8px; margin:15px 0 0 17px; padding-top:13px; border-top:1px solid #303335; color:#d1d2d1; font-size:11px; line-height:1.6; white-space:pre-wrap }
+.admin-lead-message svg { flex:0 0 15px; margin-top:1px; color:#85898a }
+.admin-empty { margin-top:4px; padding:54px 20px; border:1px solid #343739; background:#191b1d; text-align:center }
+.admin-empty-icon { width:46px; height:46px; margin:0 auto 14px; display:grid; place-items:center; background:#242729; color:#a4a7a7 }
+.admin-empty h2 { margin:0; font:600 20px var(--heading) }
+.admin-empty p,.admin-loading { color:#999d9e; font-size:12px }
+.admin-footer { padding-top:28px; color:#777b7c; font-size:9px; letter-spacing:1px }
+.admin-footer span { padding:0 4px; color:#c84b51 }
+.admin-loading { padding-top:35vh; text-align:center }
+@media(max-width:600px) {
+  .admin-shell { width:calc(100% - 32px); padding-top:20px }
+  .admin-login-page { padding:16px }
+  .admin-login-card { padding:27px 22px }
+  .admin-header { align-items:flex-start; padding-bottom:17px }
+  .admin-header-actions { gap:6px }
+  .admin-quiet-button { width:36px; height:36px; min-height:36px; padding:0; overflow:hidden; gap:0; font-size:0 }
+  .admin-quiet-button svg { flex:0 0 15px }
+  .admin-heading { align-items:center; padding:34px 0 22px }
+  .admin-heading h1 { font-size:31px; letter-spacing:-1.1px }
+  .admin-heading p { max-width:240px; font-size:11px }
+  .admin-count { min-width:70px; height:65px; padding:8px 10px }
+  .admin-count strong { font-size:23px }
+  .admin-lead-card { padding:15px 13px }
+  .admin-lead-main { align-items:flex-start; flex-direction:column; gap:12px }
+  .admin-lead-title { gap:7px }
+  .admin-lead-title h2 { font-size:15px }
+  .admin-lead-meta,.admin-lead-message { margin-left:14px }
+}

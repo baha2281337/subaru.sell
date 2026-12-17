@@ -1,0 +1,176 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { CalendarDays, CarFront, LockKeyhole, LogOut, MessageSquareText, Phone, RefreshCw, ShieldCheck } from 'lucide-react'
+
+type AdminLead = {
+  id: number
+  name: string
+  phone: string
+  modelSlug: string | null
+  modelName: string | null
+  message: string
+  status: string
+  createdAt: string
+}
+
+const dateTime = new Intl.DateTimeFormat('ru-KG', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Bishkek',
+})
+
+export function AdminPage() {
+  const [leads, setLeads] = useState<AdminLead[]>([])
+  const [checkingSession, setCheckingSession] = useState(true)
+  const [authenticated, setAuthenticated] = useState(false)
+  const [username, setUsername] = useState('admin')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadLeads = useCallback(async () => {
+    const response = await fetch('/api/admin/leads', { credentials: 'same-origin' })
+    const data = await response.json() as { leads?: AdminLead[]; error?: string }
+    if (response.status === 401) {
+      setAuthenticated(false)
+      return
+    }
+    if (!response.ok) throw new Error(data.error ?? 'Не удалось загрузить заявки.')
+    setLeads(data.leads ?? [])
+    setAuthenticated(true)
+    setError(null)
+  }, [])
+
+  useEffect(() => {
+    loadLeads()
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Не удалось подключиться к серверу.'))
+      .finally(() => setCheckingSession(false))
+  }, [loadLeads])
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      })
+      const data = await response.json() as { error?: string }
+      if (!response.ok) throw new Error(data.error ?? 'Не удалось войти.')
+      setPassword('')
+      await loadLeads()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Не удалось подключиться к серверу.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleLogout() {
+    setBusy(true)
+    try {
+      await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' })
+      setAuthenticated(false)
+      setLeads([])
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleRefresh() {
+    setBusy(true)
+    setError(null)
+    try {
+      await loadLeads()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Не удалось загрузить заявки.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (checkingSession) {
+    return <main className="admin-page"><div className="admin-shell"><p className="admin-loading" role="status">Проверяем доступ…</p></div></main>
+  }
+
+  if (!authenticated) {
+    return (
+      <main className="admin-page admin-login-page">
+        <section className="admin-login-card" aria-labelledby="admin-login-title">
+          <a className="admin-brand" href="/">SUBARU <span>KG</span></a>
+          <div className="admin-login-icon"><LockKeyhole size={22} /></div>
+          <span className="admin-eyebrow">Панель управления</span>
+          <h1 id="admin-login-title">Вход администратора</h1>
+          <p className="admin-login-copy">Доступ к обращениям покупателей.</p>
+          <form className="admin-login-form" onSubmit={handleLogin}>
+            <label>Логин
+              <input name="username" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required />
+            </label>
+            <label>Пароль
+              <input name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} required />
+            </label>
+            {error && <p className="admin-error" role="alert">{error}</p>}
+            <button className="admin-primary-button" type="submit" disabled={busy}>
+              {busy ? 'Проверяем…' : 'Войти'}
+            </button>
+          </form>
+          <a className="admin-back-link" href="/">Вернуться на сайт</a>
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <main className="admin-page">
+      <div className="admin-shell">
+        <header className="admin-header">
+          <a className="admin-brand" href="/">SUBARU <span>KG</span></a>
+          <div className="admin-header-actions">
+            <button className="admin-quiet-button" type="button" onClick={handleRefresh} disabled={busy} aria-label="Обновить список">
+              <RefreshCw size={15} className={busy ? 'admin-spinning' : ''} /> Обновить
+            </button>
+            <button className="admin-quiet-button" type="button" onClick={handleLogout} disabled={busy}>
+              <LogOut size={15} /> Выйти
+            </button>
+          </div>
+        </header>
+        <section className="admin-heading">
+          <div>
+            <span className="admin-eyebrow"><ShieldCheck size={14} /> Защищённый раздел</span>
+            <h1>Заявки покупателей</h1>
+            <p>Обращения из формы на сайте, новые сверху.</p>
+          </div>
+          <div className="admin-count"><strong>{leads.length}</strong><span>{leads.length === 1 ? 'заявка' : leads.length > 1 && leads.length < 5 ? 'заявки' : 'заявок'}</span></div>
+        </section>
+
+        {error && <p className="admin-error admin-banner" role="alert">{error}</p>}
+        {leads.length === 0 ? (
+          <section className="admin-empty">
+            <div className="admin-empty-icon"><MessageSquareText size={22} /></div>
+            <h2>Пока нет заявок</h2>
+            <p>Новые обращения с сайта появятся здесь.</p>
+          </section>
+        ) : (
+          <section className="admin-lead-list" aria-label="Список заявок">
+            {leads.map((lead) => (
+              <article className="admin-lead-card" key={lead.id}>
+                <div className="admin-lead-main">
+                  <div className="admin-lead-title"><span className="admin-lead-dot" /><h2>{lead.name}</h2><span className="admin-new-badge">Новая</span></div>
+                  <a className="admin-phone" href={`tel:${lead.phone.replace(/[^+\d]/g, '')}`}><Phone size={15} />{lead.phone}</a>
+                </div>
+                <div className="admin-lead-meta">
+                  {lead.modelName && <span><CarFront size={15} /> Subaru {lead.modelName}</span>}
+                  <span><CalendarDays size={14} />{dateTime.format(new Date(lead.createdAt))}</span>
+                </div>
+                {lead.message && <p className="admin-lead-message"><MessageSquareText size={15} />{lead.message}</p>}
+              </article>
+            ))}
+          </section>
+        )}
+        <footer className="admin-footer">SUBARU KG <span>·</span> Панель заявок</footer>
+      </div>
+    </main>
+  )
+}
