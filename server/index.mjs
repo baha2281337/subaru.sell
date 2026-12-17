@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -73,10 +74,24 @@ seedCatalog()
 const listModels = database.prepare('SELECT data_json FROM models ORDER BY json_extract(data_json, \'$.name\')')
 const listTrims = database.prepare('SELECT data_json FROM trims WHERE model_slug = ? ORDER BY position')
 const findModel = database.prepare('SELECT data_json FROM models WHERE slug = ?')
+const listLeads = database.prepare(`
+  SELECT leads.id, leads.name, leads.phone, leads.model_slug AS modelSlug,
+    leads.message, leads.status, leads.created_at AS createdAt, models.data_json AS modelJson
+  FROM leads
+  LEFT JOIN models ON models.slug = leads.model_slug
+  ORDER BY leads.created_at DESC, leads.id DESC
+`)
 const insertLead = database.prepare(`
   INSERT INTO leads (name, phone, model_slug, message, created_at)
   VALUES (?, ?, ?, ?, ?)
 `)
+
+const adminUsername = process.env.ADMIN_USERNAME ?? 'admin'
+const adminPassword = process.env.ADMIN_PASSWORD ?? ''
+const adminSessionCookie = 'subaru_admin_session'
+const adminSessionDurationMs = 8 * 60 * 60 * 1000
+const adminSessions = new Map()
+const failedAdminLogins = new Map()
 
 function modelWithTrims(model) {
   return { ...model, trims: listTrims.all(model.slug).map((row) => JSON.parse(row.data_json)) }
@@ -89,6 +104,32 @@ function sendJson(response, status, data) {
     'X-Content-Type-Options': 'nosniff',
   })
   response.end(JSON.stringify(data))
+}
+
+function sessionCookie(value, maxAge) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  return `${adminSessionCookie}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`
+}
+
+function readAdminSession(request) {
+  const cookieHeader = request.headers.cookie ?? ''
+  const cookie = cookieHeader.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${adminSessionCookie}=`))
+  const token = cookie?.slice(adminSessionCookie.length + 1)
+  if (!token) return false
+
+  const expiresAt = adminSessions.get(token)
+  if (!expiresAt) return false
+  if (expiresAt <= Date.now()) {
+    adminSessions.delete(token)
+    return false
+  }
+  return true
+}
+
+function credentialsMatch(candidate, expected) {
+  const candidateHash = createHash('sha256').update(candidate).digest()
+  const expectedHash = createHash('sha256').update(expected).digest()
+  return timingSafeEqual(candidateHash, expectedHash)
 }
 
 class RequestError extends Error {
@@ -117,6 +158,57 @@ const api = createServer(async (request, response) => {
 
     if (request.method === 'GET' && url.pathname === '/api/health') {
       return sendJson(response, 200, { status: 'ok' })
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/admin/login') {
+      if (!adminPassword || adminPassword.length < 12) {
+        return sendJson(response, 503, { error: 'Вход администратора не настроен. Задайте ADMIN_PASSWORD длиной не менее 12 символов.' })
+      }
+
+      const ip = request.socket.remoteAddress ?? 'unknown'
+      const failedLogin = failedAdminLogins.get(ip)
+      if (failedLogin && failedLogin.blockedUntil > Date.now()) {
+        return sendJson(response, 429, { error: 'Слишком много попыток входа. Попробуйте через 15 минут.' })
+      }
+
+      const body = await readJson(request)
+      if (!body || typeof body !== 'object' || Array.isArray(body)) throw new RequestError(400, 'Проверьте логин и пароль.')
+      const username = typeof body.username === 'string' ? body.username : ''
+      const password = typeof body.password === 'string' ? body.password : ''
+      const valid = credentialsMatch(username, adminUsername) && credentialsMatch(password, adminPassword)
+      if (!valid) {
+        const attempts = failedLogin && failedLogin.blockedUntil === 0 ? failedLogin.attempts : 0
+        const nextAttempts = attempts + 1
+        failedAdminLogins.set(ip, {
+          attempts: nextAttempts,
+          blockedUntil: nextAttempts >= 5 ? Date.now() + 15 * 60 * 1000 : 0,
+        })
+        return sendJson(response, 401, { error: 'Неверный логин или пароль.' })
+      }
+
+      failedAdminLogins.delete(ip)
+      const token = randomBytes(32).toString('base64url')
+      adminSessions.set(token, Date.now() + adminSessionDurationMs)
+      response.setHeader('Set-Cookie', sessionCookie(token, adminSessionDurationMs / 1000))
+      return sendJson(response, 200, { authenticated: true })
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/admin/logout') {
+      const cookieHeader = request.headers.cookie ?? ''
+      const cookie = cookieHeader.split(';').map((part) => part.trim()).find((part) => part.startsWith(`${adminSessionCookie}=`))
+      const token = cookie?.slice(adminSessionCookie.length + 1)
+      if (token) adminSessions.delete(token)
+      response.setHeader('Set-Cookie', sessionCookie('', 0))
+      return sendJson(response, 200, { authenticated: false })
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/admin/leads') {
+      if (!readAdminSession(request)) return sendJson(response, 401, { error: 'Требуется вход администратора.' })
+      const leads = listLeads.all().map(({ modelJson, ...lead }) => ({
+        ...lead,
+        modelName: modelJson ? JSON.parse(modelJson).name : null,
+      }))
+      return sendJson(response, 200, { leads })
     }
 
     if (request.method === 'GET' && url.pathname === '/api/models') {

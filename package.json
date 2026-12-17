@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/dev.mjs",
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "dev:web": "vite --host 127.0.0.1",
-    "dev:api": "node server/index.mjs",
+    "dev:api": "node --env-file-if-exists=.env server/index.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },
