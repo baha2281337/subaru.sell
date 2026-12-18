@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Heart, Menu, X } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { Brand } from './Brand'
+import { useFavorites } from '../context/FavoritesContext'
 
 const links = [
   { label: 'Главная', to: '/' },
@@ -12,6 +13,7 @@ const links = [
 
 export function Header() {
   const [open, setOpen] = useState(false)
+  const { favorites } = useFavorites()
   return (
     <header className="site-header">
       <div className="header-inner container">
@@ -20,6 +22,9 @@ export function Header() {
           {links.map(({ label, to }) => (
             <NavLink key={label} to={to} onClick={() => setOpen(false)}>{label}</NavLink>
           ))}
+          <NavLink className="favorites-nav" to="/favorites" onClick={() => setOpen(false)}>
+            <Heart size={15} /> Избранное {favorites.length > 0 && <span className="favorites-nav-count">{favorites.length}</span>}
+          </NavLink>
           <Link className="mobile-cta" to="/#contacts" onClick={() => setOpen(false)}>Подобрать автомобиль <ArrowUpRight size={16} /></Link>
         </nav>
         <Link className="header-cta" to="/#contacts">Подобрать автомобиль <ArrowUpRight size={16} /></Link>

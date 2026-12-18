@@ -1,0 +1,23 @@
+.model-card { position:relative }
+.model-card-link { display:block }
+.favorite-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid rgba(255,255,255,.35); color:#fff; background:rgba(19,21,23,.78); cursor:pointer; transition:background .2s,color .2s,border-color .2s }
+.favorite-button:hover,.favorite-button.is-favorite { color:#fff; background:#b52e37; border-color:#b52e37 }
+.favorite-button-card { position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50% }
+.favorite-button-detail { min-height:39px; padding:0 13px; margin-top:16px; font:600 11px 'DM Sans',sans-serif }
+.favorites-nav { display:inline-flex; align-items:center; gap:6px }
+.favorites-nav-count { min-width:17px; height:17px; padding:0 4px; display:grid; place-items:center; border-radius:9px; background:#b52e37; color:#fff; font-size:9px }
+.favorites-page { min-height:65vh; background:#f1f0ed; color:#171819; padding-top:145px }
+.favorites-page h1 { margin:15px 0 12px; font:600 clamp(40px,7vw,76px)/1.05 var(--heading); letter-spacing:-3px }
+.favorites-page h1 span { color:var(--red) }
+.favorites-page .models-grid { margin-top:30px }
+.favorites-intro { margin:0; color:#666; font-size:14px }
+.favorites-empty { margin-top:30px; padding:35px 20px; border:1px solid #d8d7d4; text-align:center }
+.favorites-empty h2 { margin:0; font:600 22px var(--heading) }
+.favorites-empty p { color:#666; font-size:13px }
+.favorites-empty a { display:inline-flex; align-items:center; gap:8px; margin-top:8px; padding:12px 15px; background:#171819; color:#fff; font-size:12px }
+@media(max-width:720px) {
+  .favorite-button-card { top:8px; right:8px; width:30px; height:30px }
+  .favorite-button-card svg { width:15px; height:15px }
+  .favorites-page { padding-top:110px }
+  .favorites-page h1 { letter-spacing:-1.8px }
+}

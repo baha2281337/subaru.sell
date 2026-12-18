@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, ChevronDown, ExternalLink } from 'lucide-react
 import { Link, useParams } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import { Price } from '../components/Price'
+import { FavoriteButton } from '../components/FavoriteButton'
 
 const rateDate = new Intl.DateTimeFormat('ru-KG', { dateStyle: 'medium', timeZone: 'Asia/Bishkek' })
 
@@ -26,6 +27,7 @@ export function ModelDetailPage() {
           <h1>Subaru <span>{model.name}</span></h1>
           <p>{model.type}. Цены, версии и оснащение по официальным материалам Subaru USA.</p>
           <div className="detail-price"><small>Стартовый MSRP в США</small><Price usd={model.priceFrom} prefix="от " /></div>
+          <FavoriteButton slug={model.slug} name={model.name} variant="detail" />
           {model.status && <p className="model-status">{model.status}</p>}
         </div>
       </section>
