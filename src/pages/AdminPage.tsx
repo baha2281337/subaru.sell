@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { CalendarDays, CarFront, LockKeyhole, LogOut, MessageSquareText, Phone, RefreshCw, ShieldCheck } from 'lucide-react'
+import { LeadFilters } from '../components/LeadFilters'
 
 type LeadStatus = 'new' | 'in_progress' | 'completed'
 
@@ -35,6 +36,35 @@ export function AdminPage() {
   const [busy, setBusy] = useState(false)
   const [savingLeadId, setSavingLeadId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [leadQuery, setLeadQuery] = useState('')
+  const [leadModel, setLeadModel] = useState('all')
+  const [leadStatus, setLeadStatus] = useState('all')
+
+  const modelOptions = useMemo(() => {
+    const models = new Map<string, string>()
+    for (const lead of leads) {
+      if (lead.modelSlug && lead.modelName) models.set(lead.modelSlug, lead.modelName)
+    }
+    return [...models].sort((a, b) => a[1].localeCompare(b[1], 'ru')).map(([value, label]) => ({ value, label }))
+  }, [leads])
+
+  const visibleLeads = useMemo(() => {
+    const query = leadQuery.trim().toLocaleLowerCase('ru')
+    const phoneQuery = query.replace(/[^\d]/g, '')
+    return leads.filter((lead) => {
+      const matchesQuery = !query || lead.name.toLocaleLowerCase('ru').includes(query)
+        || lead.phone.toLocaleLowerCase('ru').includes(query)
+        || (phoneQuery.length > 0 && lead.phone.replace(/[^\d]/g, '').includes(phoneQuery))
+      return matchesQuery && (leadModel === 'all' || lead.modelSlug === leadModel)
+        && (leadStatus === 'all' || lead.status === leadStatus)
+    })
+  }, [leads, leadQuery, leadModel, leadStatus])
+
+  function resetLeadFilters() {
+    setLeadQuery('')
+    setLeadModel('all')
+    setLeadStatus('all')
+  }
 
   const loadLeads = useCallback(async () => {
     const response = await fetch('/api/admin/leads', { credentials: 'same-origin' })
@@ -181,15 +211,29 @@ export function AdminPage() {
         </section>
 
         {error && <p className="admin-error admin-banner" role="alert">{error}</p>}
+        <LeadFilters
+          query={leadQuery} model={leadModel} status={leadStatus}
+          models={modelOptions}
+          statuses={Object.entries(statusLabels).map(([value, label]) => ({ value, label }))}
+          onQueryChange={setLeadQuery} onModelChange={setLeadModel} onStatusChange={setLeadStatus}
+          onReset={resetLeadFilters}
+        />
+        <p className="lead-filter-count" aria-live="polite">Показано {visibleLeads.length} из {leads.length}</p>
         {leads.length === 0 ? (
           <section className="admin-empty">
             <div className="admin-empty-icon"><MessageSquareText size={22} /></div>
             <h2>Пока нет заявок</h2>
             <p>Новые обращения с сайта появятся здесь.</p>
           </section>
+        ) : visibleLeads.length === 0 ? (
+          <section className="admin-empty">
+            <h2>Заявки не найдены</h2>
+            <p>Измените условия поиска или сбросьте фильтры.</p>
+            <button type="button" className="lead-filter-reset" onClick={resetLeadFilters}>Сбросить фильтры</button>
+          </section>
         ) : (
           <section className="admin-lead-list" aria-label="Список заявок">
-            {leads.map((lead) => (
+            {visibleLeads.map((lead) => (
               <article className="admin-lead-card" key={lead.id}>
                 <div className="admin-lead-main">
                   <div className="admin-lead-title"><span className={'admin-lead-dot status-' + lead.status} /><h2>{lead.name}</h2><span className={'admin-status-badge status-' + lead.status}>{statusLabels[lead.status]}</span></div>
