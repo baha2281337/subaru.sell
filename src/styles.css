@@ -61,28 +61,10 @@ button {
   gap:10px
 }
 .brand-mark {
-  width:31px;
-  height:31px;
-  position:relative;
-  border:1.5px solid rgba(255,255,255,.8);
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:white;
-  font-size:7px;
-  letter-spacing:-2px;
-  padding-right:2px
-}
-.brand-mark:after {
-  content:'';
-  position:absolute;
-  width:2px;
-  height:2px;
-  background:#e32d37;
-  border-radius:50%;
-  right:4px;
-  top:5px
+  width:43px;
+  height:24px;
+  display:block;
+  flex:none
 }
 .brand-wordmark {
   display:flex;
@@ -832,8 +814,8 @@ to {
   height:70px
 }
 .brand-mark {
-  width:29px;
-  height:29px
+  width:39px;
+  height:22px
 }
 .header-cta {
   display:none
@@ -1299,6 +1281,7 @@ to {
 .admin-login-page { display:grid; place-items:center; padding:24px }
 .admin-login-card { width:min(420px,100%); padding:38px; background:#1a1c1e; border:1px solid #333638; box-shadow:0 26px 80px rgba(0,0,0,.3) }
 .admin-brand { display:inline-flex; align-items:center; gap:5px; color:#fff; font:700 16px var(--heading); letter-spacing:1.6px }
+.admin-brand:before { content:''; width:40px; height:22px; margin-right:5px; background:url('./assets/subaru-mark.svg') center / contain no-repeat }
 .admin-brand span { color:var(--red) }
 .admin-login-icon { width:46px; height:46px; margin-top:34px; display:grid; place-items:center; background:rgba(180,45,51,.14); color:#e75b61 }
 .admin-eyebrow { display:flex; align-items:center; gap:7px; color:#e4686d; font-size:10px; letter-spacing:1.3px; text-transform:uppercase }
