@@ -1,0 +1,19 @@
+.lead-activity { display:grid; grid-template-columns:1.3fr 1fr; gap:20px; margin-top:17px; padding-top:18px; border-top:1px solid #303335 }
+.lead-activity section { min-width:0 }
+.lead-activity h3 { display:flex; align-items:center; gap:8px; margin:0 0 12px; color:#e5e5e3; font:600 13px var(--heading) }
+.lead-activity h3 svg { color:#df656a }
+.lead-note-form { display:grid; gap:8px }
+.lead-note-form textarea { width:100%; resize:vertical; min-height:68px; padding:10px; border:1px solid #414446; background:#121415; color:#f4f3f0; font:400 12px/1.5 'DM Sans',sans-serif }
+.lead-note-form button,.lead-activity-toggle { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:0 10px; border:1px solid #414446; background:transparent; color:#d0d1d0; font:500 11px 'DM Sans',sans-serif; cursor:pointer }
+.lead-note-form button { justify-self:start }
+.lead-note-form button:disabled { opacity:.5; cursor:default }
+.lead-activity-toggle { margin-top:14px }
+.lead-activity-toggle svg { transition:transform .2s }
+.lead-activity-toggle[aria-expanded=true] svg { transform:rotate(180deg) }
+.lead-activity-muted,.lead-note small,.lead-history small { color:#999d9e; font-size:10px }
+.lead-note { margin-top:10px; padding:10px; background:#222426 }
+.lead-note p { margin:0 0 5px; color:#d1d2d1; font-size:12px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere }
+.lead-history { list-style:none; margin:0; padding:0 }
+.lead-history li { display:grid; gap:4px; padding:0 0 12px 12px; border-left:2px solid #44484a; color:#d1d2d1; font-size:11px }
+.lead-activity>.admin-error { grid-column:1/-1 }
+@media(max-width:700px) { .lead-activity { grid-template-columns:1fr; gap:18px } }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CalendarDays, CarFront, LockKeyhole, LogOut, MessageSquareText, Phone, RefreshCw, ShieldCheck } from 'lucide-react'
+import { CalendarDays, CarFront, ChevronDown, LockKeyhole, LogOut, MessageSquareText, Phone, RefreshCw, ShieldCheck } from 'lucide-react'
+import { LeadActivity } from '../components/LeadActivity'
 import { LeadFilters } from '../components/LeadFilters'
 
 type LeadStatus = 'new' | 'in_progress' | 'completed'
@@ -35,6 +36,7 @@ export function AdminPage() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [savingLeadId, setSavingLeadId] = useState<number | null>(null)
+  const [expandedLeadId, setExpandedLeadId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [leadQuery, setLeadQuery] = useState('')
   const [leadModel, setLeadModel] = useState('all')
@@ -77,6 +79,12 @@ export function AdminPage() {
     setLeads(data.leads ?? [])
     setAuthenticated(true)
     setError(null)
+  }, [])
+
+  const handleSessionExpired = useCallback(() => {
+    setAuthenticated(false)
+    setLeads([])
+    setError('Сессия завершилась. Войдите снова.')
   }, [])
 
   useEffect(() => {
@@ -250,6 +258,10 @@ export function AdminPage() {
                     {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
+                <button type="button" className="lead-activity-toggle" aria-expanded={expandedLeadId === lead.id} aria-controls={'lead-activity-' + lead.id} onClick={() => setExpandedLeadId(expandedLeadId === lead.id ? null : lead.id)}>
+                  Заметки и история <ChevronDown size={15} />
+                </button>
+                {expandedLeadId === lead.id && <LeadActivity leadId={lead.id} currentStatus={lead.status} createdAt={lead.createdAt} statusLabels={statusLabels} onSessionExpired={handleSessionExpired} />}
               </article>
             ))}
           </section>

@@ -41,6 +41,26 @@ database.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS leads_created_at_idx ON leads(created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS lead_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    author TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS lead_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lead_id INTEGER NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+    previous_status TEXT NOT NULL,
+    status TEXT NOT NULL,
+    changed_by TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS lead_notes_lead_idx ON lead_notes(lead_id, created_at DESC);
+  CREATE INDEX IF NOT EXISTS lead_history_lead_idx ON lead_status_history(lead_id, created_at DESC);
 `)
 
 const insertModel = database.prepare(`
@@ -82,6 +102,11 @@ const listLeads = database.prepare(`
   ORDER BY leads.created_at DESC, leads.id DESC
 `)
 const updateLeadStatus = database.prepare('UPDATE leads SET status = ? WHERE id = ?')
+const findLeadStatus = database.prepare('SELECT status FROM leads WHERE id = ?')
+const listLeadNotes = database.prepare('SELECT id, author, body, created_at AS createdAt FROM lead_notes WHERE lead_id = ? ORDER BY created_at DESC, id DESC')
+const listLeadHistory = database.prepare('SELECT id, previous_status AS previousStatus, status, changed_by AS changedBy, created_at AS createdAt FROM lead_status_history WHERE lead_id = ? ORDER BY created_at DESC, id DESC')
+const insertLeadNote = database.prepare('INSERT INTO lead_notes (lead_id, author, body, created_at) VALUES (?, ?, ?, ?)')
+const insertLeadHistory = database.prepare('INSERT INTO lead_status_history (lead_id, previous_status, status, changed_by, created_at) VALUES (?, ?, ?, ?, ?)')
 const insertLead = database.prepare(`
   INSERT INTO leads (name, phone, model_slug, message, created_at)
   VALUES (?, ?, ?, ?, ?)
@@ -218,9 +243,37 @@ const api = createServer(async (request, response) => {
       const body = await readJson(request)
       const status = body && typeof body === 'object' ? body.status : null
       if (!['new', 'in_progress', 'completed'].includes(status)) throw new RequestError(400, 'Выберите корректный статус.')
-      const result = updateLeadStatus.run(status, Number(leadStatusPath[1]))
-      if (!result.changes) return sendJson(response, 404, { error: 'Заявка не найдена.' })
+      const id = Number(leadStatusPath[1])
+      const lead = findLeadStatus.get(id)
+      if (!lead) return sendJson(response, 404, { error: 'Заявка не найдена.' })
+      if (lead.status !== status) {
+        database.exec('BEGIN IMMEDIATE')
+        try {
+          updateLeadStatus.run(status, id)
+          insertLeadHistory.run(id, lead.status, status, adminUsername, new Date().toISOString())
+          database.exec('COMMIT')
+        } catch (error) {
+          database.exec('ROLLBACK')
+          throw error
+        }
+      }
       return sendJson(response, 200, { status })
+    }
+
+    const activityPath = url.pathname.match(/^\/api\/admin\/leads\/(\d{1,15})\/(activity|notes)$/)
+    if (activityPath && ((request.method === 'GET' && activityPath[2] === 'activity') || (request.method === 'POST' && activityPath[2] === 'notes'))) {
+      if (!readAdminSession(request)) return sendJson(response, 401, { error: 'Требуется вход администратора.' })
+      const id = Number(activityPath[1])
+      if (!findLeadStatus.get(id)) return sendJson(response, 404, { error: 'Заявка не найдена.' })
+      if (request.method === 'GET') {
+        return sendJson(response, 200, { notes: listLeadNotes.all(id), history: listLeadHistory.all(id) })
+      }
+      const body = await readJson(request)
+      const note = body && typeof body.body === 'string' ? body.body.trim() : ''
+      if (!note || note.length > 2000) throw new RequestError(400, 'Введите заметку длиной до 2000 символов.')
+      const createdAt = new Date().toISOString()
+      const result = insertLeadNote.run(id, adminUsername, note, createdAt)
+      return sendJson(response, 201, { note: { id: Number(result.lastInsertRowid), author: adminUsername, body: note, createdAt } })
     }
 
     if (request.method === 'GET' && url.pathname === '/api/models') {
