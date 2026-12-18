@@ -1,0 +1,8 @@
+.price-display { display:inline-flex; flex-direction:column; gap:3px; line-height:1.2 }
+.price-primary { font:inherit; font-weight:600 }
+.price-secondary { font:400 11px/1.25 'DM Sans',sans-serif; opacity:.72 }
+.model-card-price { margin-top:9px; color:#202224; font:600 13px var(--heading) }
+.model-card-price .price-secondary { font-size:9px }
+.detail-price .price-primary { font:600 25px var(--heading) }
+.trim-price .price-secondary { font-size:11px }
+@media(max-width:720px) { .detail-price .price-primary { font-size:22px } }

@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ChevronDown, ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
+import { Price } from '../components/Price'
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const rateDate = new Intl.DateTimeFormat('ru-KG', { dateStyle: 'medium', timeZone: 'Asia/Bishkek' })
 
 export function ModelDetailPage() {
   const { slug } = useParams()
-  const { models, loading, error, reload } = useCatalog()
+  const { models, loading, error, reload, exchangeRate } = useCatalog()
   const model = models.find((item) => item.slug === slug)
   const trims = model?.trims
   const [expandedTrim, setExpandedTrim] = useState<string | null>(null)
@@ -24,7 +25,7 @@ export function ModelDetailPage() {
           <span className="eyebrow"><i />Модельный год {model.year}</span>
           <h1>Subaru <span>{model.name}</span></h1>
           <p>{model.type}. Цены, версии и оснащение по официальным материалам Subaru USA.</p>
-          <div className="detail-price"><small>Стартовый MSRP в США</small><strong>от {usd.format(model.priceFrom)}</strong></div>
+          <div className="detail-price"><small>Стартовый MSRP в США</small><Price usd={model.priceFrom} prefix="от " /></div>
           {model.status && <p className="model-status">{model.status}</p>}
         </div>
       </section>
@@ -52,7 +53,7 @@ export function ModelDetailPage() {
                 <div className="trim-photo"><img src={trim.image ?? model.image} alt={`${model.year} Subaru ${model.name} ${trim.name}`} loading="lazy" /><span>{model.year} · {model.name} · {trim.name}</span></div>
                 <div className="trim-card-top"><span>{model.year} Subaru {model.name}</span><span className="trim-year">{model.year}</span></div>
                 <h3>{trim.name}</h3>
-                <div className="trim-price">{usd.format(trim.price)}<small> MSRP, США</small></div>
+                <div className="trim-price"><Price usd={trim.price} /><small>MSRP, США</small></div>
                 <ul className="trim-feature-list">{trim.features.slice(0, 2).map((feature) => <li key={feature}>{feature}</li>)}</ul>
                 {expanded && <div className="trim-details">
                   <h4>Что входит в эту версию</h4>
@@ -64,7 +65,7 @@ export function ModelDetailPage() {
               </article>
             })}
           </div>
-          <div className="official-source"><div><strong>Проверяйте точную цену и наличие</strong><p>MSRP — рекомендованная стартовая цена для рынка США в долларах. Дилерская цена, доставка и опции могут отличаться; это не цена автомобиля в Кыргызстане.</p></div><a href={model.sourceUrl} target="_blank" rel="noreferrer">Официальный источник Subaru <ExternalLink size={15} /></a></div>
+          <div className="official-source"><div><strong>Проверяйте точную цену и наличие</strong><p>Суммы в сомах рассчитаны по настроенному курсу. MSRP — рекомендованная цена для рынка США. Доставка, опции и итоговая цена в Кыргызстане рассчитываются отдельно.</p>{exchangeRate && <p>Курс пересчёта на {rateDate.format(new Date(exchangeRate.updatedAt))} — {exchangeRate.rate.toLocaleString('ru-KG')} сом за 1 USD.</p>}</div><a href={model.sourceUrl} target="_blank" rel="noreferrer">Официальный источник Subaru <ExternalLink size={15} /></a></div>
           <div className="detail-contact"><span>Нужна помощь с выбором?</span><a href="https://wa.me/996558800967" target="_blank" rel="noreferrer">Обсудить автомобиль <ArrowUpRight size={16} /></a></div>
         </div>
       </section>

@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react'
-import type { ApiCarModel } from '../types/api'
+import type { ApiCarModel, ExchangeRate } from '../types/api'
 
 type CatalogContextValue = {
   models: ApiCarModel[]
   loading: boolean
   error: string | null
   reload: () => void
+  exchangeRate: ExchangeRate | null
+  updateExchangeRate: (rate: ExchangeRate) => void
 }
 
 const CatalogContext = createContext<CatalogContextValue | null>(null)
@@ -15,6 +17,7 @@ export function CatalogProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null)
   const reload = useCallback(() => setReloadKey((key) => key + 1), [])
 
   useEffect(() => {
@@ -39,7 +42,16 @@ export function CatalogProvider({ children }: PropsWithChildren) {
     return () => controller.abort()
   }, [reloadKey])
 
-  return <CatalogContext.Provider value={{ models, loading, error, reload }}>{children}</CatalogContext.Provider>
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/exchange-rate', { signal: controller.signal })
+      .then(async (response) => response.ok ? response.json() as Promise<ExchangeRate> : null)
+      .then((rate) => { if (rate && !controller.signal.aborted) setExchangeRate(rate) })
+      .catch(() => { /* Prices remain available in USD if the rate cannot be loaded. */ })
+    return () => controller.abort()
+  }, [reloadKey])
+
+  return <CatalogContext.Provider value={{ models, loading, error, reload, exchangeRate, updateExchangeRate: setExchangeRate }}>{children}</CatalogContext.Provider>
 }
 
 export function useCatalog() {

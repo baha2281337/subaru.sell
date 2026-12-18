@@ -61,6 +61,16 @@ database.exec(`
 
   CREATE INDEX IF NOT EXISTS lead_notes_lead_idx ON lead_notes(lead_id, created_at DESC);
   CREATE INDEX IF NOT EXISTS lead_history_lead_idx ON lead_status_history(lead_id, created_at DESC);
+
+  CREATE TABLE IF NOT EXISTS exchange_rate (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    rate REAL NOT NULL,
+    source TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  INSERT OR IGNORE INTO exchange_rate (id, rate, source, updated_at)
+  VALUES (1, 87.4488, 'nbkr_reference', '2026-12-18T00:00:00.000Z');
 `)
 
 const insertModel = database.prepare(`
@@ -94,6 +104,8 @@ seedCatalog()
 const listModels = database.prepare('SELECT data_json FROM models ORDER BY json_extract(data_json, \'$.name\')')
 const listTrims = database.prepare('SELECT data_json FROM trims WHERE model_slug = ? ORDER BY position')
 const findModel = database.prepare('SELECT data_json FROM models WHERE slug = ?')
+const readExchangeRate = database.prepare('SELECT rate, source, updated_at AS updatedAt FROM exchange_rate WHERE id = 1')
+const saveExchangeRate = database.prepare('UPDATE exchange_rate SET rate = ?, source = ?, updated_at = ? WHERE id = 1')
 const listLeads = database.prepare(`
   SELECT leads.id, leads.name, leads.phone, leads.model_slug AS modelSlug,
     leads.message, leads.status, leads.created_at AS createdAt, models.data_json AS modelJson
@@ -184,6 +196,21 @@ const api = createServer(async (request, response) => {
 
     if (request.method === 'GET' && url.pathname === '/api/health') {
       return sendJson(response, 200, { status: 'ok' })
+    }
+
+    if (request.method === 'GET' && url.pathname === '/api/exchange-rate') {
+      return sendJson(response, 200, readExchangeRate.get())
+    }
+
+    if (request.method === 'PATCH' && url.pathname === '/api/admin/exchange-rate') {
+      if (!readAdminSession(request)) return sendJson(response, 401, { error: 'Требуется вход администратора.' })
+      const body = await readJson(request)
+      const rate = body && typeof body === 'object' ? body.rate : null
+      if (typeof rate !== 'number' || !Number.isFinite(rate) || rate < 1 || rate > 1000) {
+        throw new RequestError(400, 'Укажите курс от 1 до 1000 сомов за доллар.')
+      }
+      saveExchangeRate.run(rate, 'manual', new Date().toISOString())
+      return sendJson(response, 200, readExchangeRate.get())
     }
 
     if (request.method === 'POST' && url.pathname === '/api/admin/login') {

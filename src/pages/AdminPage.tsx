@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { CalendarDays, CarFront, ChevronDown, LockKeyhole, LogOut, MessageSquareText, Phone, RefreshCw, ShieldCheck } from 'lucide-react'
 import { LeadActivity } from '../components/LeadActivity'
 import { LeadFilters } from '../components/LeadFilters'
+import { ExchangeRateSettings } from '../components/ExchangeRateSettings'
 
 type LeadStatus = 'new' | 'in_progress' | 'completed'
 
@@ -219,6 +220,7 @@ export function AdminPage() {
         </section>
 
         {error && <p className="admin-error admin-banner" role="alert">{error}</p>}
+        <ExchangeRateSettings onSessionExpired={handleSessionExpired} />
         <LeadFilters
           query={leadQuery} model={leadModel} status={leadStatus}
           models={modelOptions}

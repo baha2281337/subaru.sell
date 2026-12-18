@@ -3,9 +3,10 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ModelCard } from '../components/ModelCard'
 import { useCatalog } from '../context/CatalogContext'
+import { formatKgs, formatUsd } from '../utils/prices'
 
 export function CatalogPage() {
-  const { models, loading, error, reload } = useCatalog()
+  const { models, loading, error, reload, exchangeRate } = useCatalog()
   const [query, setQuery] = useState('')
   const [year, setYear] = useState('all')
   const [maxPrice, setMaxPrice] = useState(50000)
@@ -35,7 +36,7 @@ export function CatalogPage() {
           <label className="catalog-search"><Search size={18} aria-hidden="true" /><span className="sr-only">Поиск модели</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Модель или тип автомобиля" /></label>
           <div className="catalog-filter-row">
             <label className="catalog-select"><span>Год выпуска</span><select value={year} onChange={(event) => setYear(event.target.value)}><option value="all">Все годы</option>{years.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
-            <label className="catalog-budget"><span>Цена до <strong>${maxPrice.toLocaleString('en-US')}</strong></span><input type="range" min="25000" max="50000" step="1000" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} aria-label="Максимальная цена в долларах США" /></label>
+            <label className="catalog-budget"><span>Цена до <strong>{exchangeRate ? formatKgs(maxPrice * exchangeRate.rate) : formatUsd(maxPrice)}</strong></span><input type="range" min="25000" max="50000" step="1000" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} aria-label="Максимальная цена" aria-valuetext={exchangeRate ? formatKgs(maxPrice * exchangeRate.rate) : formatUsd(maxPrice)} /></label>
             <label className="catalog-select catalog-sort"><span>Сортировка</span><select value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}><option value="recommended">Рекомендуемые</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option></select></label>
           </div>
         </div>
