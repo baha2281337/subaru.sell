@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { CalendarDays, CarFront, LockKeyhole, LogOut, MessageSquareText, Phone, RefreshCw, ShieldCheck } from 'lucide-react'
 
+type LeadStatus = 'new' | 'in_progress' | 'completed'
+
+const statusLabels: Record<LeadStatus, string> = {
+  new: 'Новая',
+  in_progress: 'В работе',
+  completed: 'Завершена',
+}
+
 type AdminLead = {
   id: number
   name: string
@@ -8,7 +16,7 @@ type AdminLead = {
   modelSlug: string | null
   modelName: string | null
   message: string
-  status: string
+  status: LeadStatus
   createdAt: string
 }
 
@@ -25,6 +33,7 @@ export function AdminPage() {
   const [username, setUsername] = useState('admin')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  const [savingLeadId, setSavingLeadId] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const loadLeads = useCallback(async () => {
@@ -88,6 +97,32 @@ export function AdminPage() {
       setError(cause instanceof Error ? cause.message : 'Не удалось загрузить заявки.')
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function handleStatusChange(id: number, status: LeadStatus) {
+    setSavingLeadId(id)
+    setError(null)
+    try {
+      const response = await fetch('/api/admin/leads/' + id + '/status', {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      })
+      const data = await response.json() as { status?: LeadStatus; error?: string }
+      if (response.status === 401) {
+        setAuthenticated(false)
+        setLeads([])
+        setError('Сессия завершилась. Войдите снова.')
+        return
+      }
+      if (!response.ok || !data.status) throw new Error(data.error ?? 'Не удалось изменить статус.')
+      setLeads((current) => current.map((lead) => lead.id === id ? { ...lead, status: data.status! } : lead))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Не удалось изменить статус.')
+    } finally {
+      setSavingLeadId(null)
     }
   }
 
@@ -157,7 +192,7 @@ export function AdminPage() {
             {leads.map((lead) => (
               <article className="admin-lead-card" key={lead.id}>
                 <div className="admin-lead-main">
-                  <div className="admin-lead-title"><span className="admin-lead-dot" /><h2>{lead.name}</h2><span className="admin-new-badge">Новая</span></div>
+                  <div className="admin-lead-title"><span className={'admin-lead-dot status-' + lead.status} /><h2>{lead.name}</h2><span className={'admin-status-badge status-' + lead.status}>{statusLabels[lead.status]}</span></div>
                   <a className="admin-phone" href={`tel:${lead.phone.replace(/[^+\d]/g, '')}`}><Phone size={15} />{lead.phone}</a>
                 </div>
                 <div className="admin-lead-meta">
@@ -165,6 +200,12 @@ export function AdminPage() {
                   <span><CalendarDays size={14} />{dateTime.format(new Date(lead.createdAt))}</span>
                 </div>
                 {lead.message && <p className="admin-lead-message"><MessageSquareText size={15} />{lead.message}</p>}
+                <label className="admin-status-control">
+                  <span>{savingLeadId === lead.id ? 'Сохраняем…' : 'Статус заявки'}</span>
+                  <select value={lead.status} disabled={savingLeadId !== null || busy} onChange={(event) => handleStatusChange(lead.id, event.target.value as LeadStatus)}>
+                    {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
               </article>
             ))}
           </section>

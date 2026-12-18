@@ -1336,7 +1336,14 @@ to {
 .admin-lead-title { min-width:0; display:flex; align-items:center; gap:10px }
 .admin-lead-title h2 { margin:0; overflow:hidden; color:#f4f3f0; font:600 17px var(--heading); text-overflow:ellipsis; white-space:nowrap }
 .admin-lead-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#d63f45 }
-.admin-new-badge { padding:4px 7px; background:rgba(190,52,58,.15); color:#ed777b; font-size:9px }
+.admin-status-badge { padding:4px 7px; background:rgba(190,52,58,.15); color:#ed777b; font-size:9px }
+.admin-status-badge.status-in_progress { background:rgba(217,164,69,.14); color:#e5b75f }
+.admin-status-badge.status-completed { background:rgba(79,166,125,.14); color:#76c59f }
+.admin-lead-dot.status-in_progress { background:#d9a445 }
+.admin-lead-dot.status-completed { background:#4fa67d }
+.admin-status-control { display:flex; align-items:center; justify-content:flex-end; gap:9px; margin-top:15px; color:#a5a8a8; font-size:10px }
+.admin-status-control select { min-height:34px; padding:0 10px; border:1px solid #414446; background:#121415; color:#f4f3f0; font:500 11px 'DM Sans',sans-serif; cursor:pointer }
+.admin-status-control select:disabled { opacity:.6; cursor:wait }
 .admin-phone { display:inline-flex; align-items:center; gap:8px; color:#f1eeee; font-size:13px; white-space:nowrap }
 .admin-phone svg { color:#da555b }
 .admin-lead-meta { display:flex; flex-wrap:wrap; gap:10px 22px; margin:13px 0 0 17px; color:#a5a8a8; font-size:10px }
@@ -1369,4 +1376,5 @@ to {
   .admin-lead-title { gap:7px }
   .admin-lead-title h2 { font-size:15px }
   .admin-lead-meta,.admin-lead-message { margin-left:14px }
+  .admin-status-control { justify-content:space-between }
 }

@@ -81,6 +81,7 @@ const listLeads = database.prepare(`
   LEFT JOIN models ON models.slug = leads.model_slug
   ORDER BY leads.created_at DESC, leads.id DESC
 `)
+const updateLeadStatus = database.prepare('UPDATE leads SET status = ? WHERE id = ?')
 const insertLead = database.prepare(`
   INSERT INTO leads (name, phone, model_slug, message, created_at)
   VALUES (?, ?, ?, ?, ?)
@@ -209,6 +210,17 @@ const api = createServer(async (request, response) => {
         modelName: modelJson ? JSON.parse(modelJson).name : null,
       }))
       return sendJson(response, 200, { leads })
+    }
+
+    const leadStatusPath = url.pathname.match(/^\/api\/admin\/leads\/(\d+)\/status$/)
+    if (request.method === 'PATCH' && leadStatusPath) {
+      if (!readAdminSession(request)) return sendJson(response, 401, { error: 'Требуется вход администратора.' })
+      const body = await readJson(request)
+      const status = body && typeof body === 'object' ? body.status : null
+      if (!['new', 'in_progress', 'completed'].includes(status)) throw new RequestError(400, 'Выберите корректный статус.')
+      const result = updateLeadStatus.run(status, Number(leadStatusPath[1]))
+      if (!result.changes) return sendJson(response, 404, { error: 'Заявка не найдена.' })
+      return sendJson(response, 200, { status })
     }
 
     if (request.method === 'GET' && url.pathname === '/api/models') {
