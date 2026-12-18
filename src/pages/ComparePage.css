@@ -1,0 +1,36 @@
+.compare-page { min-height:75vh; background:#f1f0ed; color:#171819; padding-top:145px }
+.compare-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin:15px 0 28px }
+.compare-heading h1 { margin:0; font:600 clamp(38px,6vw,70px)/1.05 var(--heading); letter-spacing:-3px }
+.compare-heading h1 span { color:var(--red) }
+.compare-heading p,.compare-note { color:#666; font-size:13px; line-height:1.6 }
+.compare-reset { display:inline-flex; align-items:center; gap:7px; padding:9px 12px; border:1px solid #c9c8c5; background:transparent; color:#333; cursor:pointer; font-size:11px }
+.compare-select-grid,.compare-values { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.compare-select-card { min-width:0; border:1px solid #dcdad6; background:#fff }
+.compare-image { height:clamp(150px,22vw,290px); overflow:hidden; background:#282a2c }
+.compare-image img { width:100%; height:100%; display:block; object-fit:cover }
+.compare-select-body { display:grid; gap:12px; padding:18px }
+.compare-number { color:#8b282e; font-size:10px; text-transform:uppercase; letter-spacing:1px }
+.compare-select-body label { display:grid; gap:5px; color:#666; font-size:11px }
+.compare-select-body select { width:100%; min-height:40px; padding:0 10px; border:1px solid #d8d7d4; background:#fff; color:#222; font:500 13px 'DM Sans',sans-serif }
+.compare-select-body a { display:inline-flex; align-items:center; gap:5px; width:fit-content; color:#8b282e; font-size:11px }
+.compare-specs { margin-top:22px; border-top:1px solid #d8d7d4 }
+.compare-row { padding:18px 0; border-bottom:1px solid #d8d7d4 }
+.compare-row h2 { margin:0 0 10px; font:600 14px var(--heading) }
+.detail-compare-link { display:inline-flex; align-items:center; gap:6px; margin-left:12px; color:inherit; font-size:13px; text-decoration:underline; text-underline-offset:3px }
+.compare-values>div { min-width:0; color:#343638; font-size:13px; line-height:1.55; overflow-wrap:anywhere }
+.compare-values ul { margin:0; padding-left:17px }
+.compare-values li+li { margin-top:5px }
+.compare-values small { display:block; margin-top:7px; color:#777; font-size:10px }
+.compare-colors { display:flex; flex-wrap:wrap; gap:5px }
+.compare-colors span { padding:4px 7px; background:#e2e1dd; color:#555; font-size:10px }
+@media(max-width:720px) {
+  .compare-page { padding-top:110px }
+  .compare-heading { align-items:start; flex-direction:column }
+  .compare-heading h1 { letter-spacing:-1.8px }
+  .compare-select-grid,.compare-values { gap:8px }
+  .compare-image { height:105px }
+  .compare-select-body { padding:10px; gap:9px }
+  .compare-select-body select { min-height:36px; padding:0 4px; font-size:11px }
+  .compare-row { grid-template-columns:1fr; gap:9px; padding:14px 0 }
+  .compare-values>div { font-size:12px }
+}

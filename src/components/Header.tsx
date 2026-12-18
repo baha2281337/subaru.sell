@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, Heart, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Columns2, Heart, Menu, X } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { Brand } from './Brand'
 import { useFavorites } from '../context/FavoritesContext'
@@ -25,6 +25,7 @@ export function Header() {
           <NavLink className="favorites-nav" to="/favorites" onClick={() => setOpen(false)}>
             <Heart size={15} /> Избранное {favorites.length > 0 && <span className="favorites-nav-count">{favorites.length}</span>}
           </NavLink>
+          <NavLink className="favorites-nav" to="/compare" onClick={() => setOpen(false)}><Columns2 size={15} /> Сравнение</NavLink>
           <Link className="mobile-cta" to="/#contacts" onClick={() => setOpen(false)}>Подобрать автомобиль <ArrowUpRight size={16} /></Link>
         </nav>
         <Link className="header-cta" to="/#contacts">Подобрать автомобиль <ArrowUpRight size={16} /></Link>

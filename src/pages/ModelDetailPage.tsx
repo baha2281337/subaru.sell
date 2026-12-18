@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowUpRight, ChevronDown, ExternalLink } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, ChevronDown, Columns2, ExternalLink } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import { Price } from '../components/Price'
@@ -28,6 +28,7 @@ export function ModelDetailPage() {
           <p>{model.type}. Цены, версии и оснащение по официальным материалам Subaru USA.</p>
           <div className="detail-price"><small>Стартовый MSRP в США</small><Price usd={model.priceFrom} prefix="от " /></div>
           <FavoriteButton slug={model.slug} name={model.name} variant="detail" />
+          <Link className="detail-compare-link" to={'/compare?left=' + model.slug}><Columns2 size={15} /> Сравнить</Link>
           {model.status && <p className="model-status">{model.status}</p>}
         </div>
       </section>

@@ -7,6 +7,7 @@ import { AdminPage } from './pages/AdminPage'
 import { CatalogProvider } from './context/CatalogContext'
 import { FavoritesProvider } from './context/FavoritesContext'
 import { FavoritesPage } from './pages/FavoritesPage'
+import { ComparePage } from './pages/ComparePage'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/catalog/:slug" element={<ModelDetailPage />} />
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/compare" element={<ComparePage />} />
           <Route path="*" element={<HomePage />} />
         </Route>
       </Routes>
